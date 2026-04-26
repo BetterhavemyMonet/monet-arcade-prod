@@ -1,0 +1,8 @@
+{
+  "name": "monet-arcade-prod",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo build complete"
+  }
+}

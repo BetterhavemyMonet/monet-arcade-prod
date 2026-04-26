@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Monet Arcade</title>
+  <style>
+    body { background:#0a0a0a; color:#fff; text-align:center; font-family:sans-serif; }
+    button { padding:15px 25px; margin:10px; background:#00ffc3; border:none; font-size:16px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>🎮 Monet Arcade</h1>
+
+  <button onclick="connectWallet()">Connect Wallet</button>
+  <button onclick="play()">Play</button>
+
+  <p id="wallet"></p>
+  <p id="result"></p>
+
+  <script>
+    let wallet = null;
+
+    async function connectWallet() {
+      if (window.solana && window.solana.isPhantom) {
+        const res = await window.solana.connect();
+        wallet = res.publicKey.toString();
+        document.getElementById('wallet').innerText = "Wallet: " + wallet;
+      } else {
+        alert("Install Phantom Wallet");
+      }
+    }
+
+    async function play() {
+      if (!wallet) return alert("Connect wallet first");
+
+      const res = await fetch('/api/game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wallet })
+      });
+
+      const data = await res.json();
+      document.getElementById('result').innerText = data.message;
+
+      if (data.win) {
+        await fetch('/api/payout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ wallet })
+        });
+      }
+    }
+  </script>
+</body>
+</html>
